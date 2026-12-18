@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Static hosting smoke test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3ea;color:#29231f;font:17px/1.5 system-ui,sans-serif}nav,section{padding:clamp(1rem,6vw,5rem)}main{max-width:70rem;margin:auto}h1{font:clamp(2.2rem,7vw,5rem)/1.1 Georgia,serif}.window{background:white;border:1px solid #aaa;border-radius:1rem;overflow:hidden}.bar{padding:.7rem 1rem;border-bottom:1px solid #aaa;background:#f0eeea}.slides{height:clamp(12rem,45vw,27rem);overflow:auto;scroll-snap-type:y mandatory}.slides div{height:100%;display:grid;place-items:center;font-size:2rem;color:#2c221c;scroll-snap-align:start}.slides div:nth-child(1){background:#eed3c2}.slides div:nth-child(2){background:#d6dfcb}.slides div:nth-child(3){background:#cec8b9}button{font:inherit}#motion{height:125vh}figure{margin:auto;width:min(95%,48rem);position:sticky;top:20vh;border-radius:3rem;overflow:hidden;transform-origin:center}svg{display:block;width:100%;height:auto}progress{width:100%;accent-color:#795c48}input,textarea{display:block;width:min(100%,28rem);font:inherit;margin-bottom:1rem}
+</style>
+<nav><a href="#motion">Scroll animation</a> · <a href="#carousel">Carousel</a> · <a href="#contact">Contact</a></nav>
+<main><section><h1>Static hosting smoke test</h1><p>Fictional content, no company data. HTML, CSS and JavaScript only.</p></section>
+<section id="motion"><h2>Scroll zoom and fade</h2><figure><img src="./sample.svg" alt="Abstract sample graphic" style="display:block;width:100%;height:auto"></figure></section>
+<section id="carousel"><h2>Browser window and auto-advance</h2><div class="window"><div class="bar">example.test</div><div class="slides" aria-label="Example screens"><div>Screen 1</div><div>Screen 2</div><div>Screen 3</div></div></div><button type="button" id="toggle">Pause</button></section>
+<section id="timeline"><h2>Timeline progress</h2><progress max="1" value="0" aria-label="Scroll progress"></progress><p>Step 1 · Step 2 · Step 3</p></section>
+<section id="contact"><h2>Contact test</h2><p id="status" role="status">Frontend validation only. No mail service connected.</p><form id="sampleForm"><label>Email <input type="email" required name="email" placeholder="test@example.com"></label><label>Test message <textarea required name="message"></textarea></label><button>Test validation</button></form></section></main>
+<script>
+const fig=document.querySelector('figure'),motion=document.querySelector('#motion'),progress=document.querySelector('progress');
+const clamp=x=>Math.max(0,Math.min(1,x));
+function update(){const y=motion.getBoundingClientRect().top,p=clamp((innerHeight-y)/innerHeight);fig.style.transform='scale('+(.78+.22*p)+')';fig.style.opacity=String(1-.65*clamp(-y/innerHeight));fig.style.borderRadius=(48*(1-p))+'px';progress.value=clamp(scrollY/(document.documentElement.scrollHeight-innerHeight||1));}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+const slides=document.querySelector('.slides'),toggle=document.querySelector('#toggle'),reduce=matchMedia('(prefers-reduced-motion: reduce)');let active=!reduce.matches,slide=0;
+function show(){slides.scrollTo({top:slide*slides.clientHeight,behavior:reduce.matches?'instant':'smooth'});}
+function button(){toggle.textContent=active?'Pause':'Play';} button();
+setInterval(()=>{if(active&&!document.hidden){slide=(slide+1)%3;show();}},3800);
+toggle.onclick=()=>{active=!active;button();};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();document.querySelector('#status').textContent='Validation passed. No message was sent.';};
+</script></html>
